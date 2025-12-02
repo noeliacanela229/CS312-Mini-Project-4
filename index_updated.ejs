@@ -1,0 +1,138 @@
+<%- include("partials/header.ejs") %>
+
+<body>
+    <div class="topbar">
+        <div class="username">Welcome, <%= user.fname %></div>
+        <a href="/" class="open">My Tasks</a>
+        <a href="/analytics">User Analytics</a>
+        <a href="/signin">Sign In</a>
+        <a href="/signup">Sign Up</a>
+    </div>
+
+    <div class="task-container">
+
+        <h2>Tasks</h2>
+
+        <% if(user) { %>
+        <form action="/task/create" method="POST" class="task-create-form">
+            <input type="text" name="title" placeholder="Title" required />
+            <input type="text" name="description" placeholder="Description" />
+            <input type="date" name="due_date" />
+
+            <select name="priority">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+            </select>
+
+            <select name="assignment">
+                <% users.forEach(name => { %>
+                    <option value="<%= name.user_id %>"><%= name.first_name %></option>
+                <% }) %>
+            </select>
+
+            <button type="submit" class="task-submit-btn">Add Task</button>
+        </form>
+        <% } %>
+
+        <h3>My Tasks:</h3>
+        <form method="GET" action="/" class="task-sort-form">
+            <select name="sort" class="sort-select small-select">
+                <option value="">-- Select Option --</option>
+                <option value="created_asc"  <%= sort === "created_asc" ? "selected" : "" %>>Date Created (Oldest → Newest)</option>
+                <option value="created_desc" <%= sort === "created_desc" ? "selected" : "" %>>Date Created (Newest → Oldest)</option>
+                <option value="priority"     <%= sort === "priority" ? "selected" : "" %>>Priority (High → Low)</option>
+                <option value="due_date"     <%= sort === "due_date" ? "selected" : "" %>>Due Date (Soonest → Latest)</option>
+            </select>
+
+            <button type="submit" class="sorting-btn">Sort</button>
+        </form>
+        <ul class="task-list">
+            <% tasks.forEach(task => { %>
+                <li>
+                    <strong><%= task.title %></strong> - 
+                    <%= task.description %> - 
+                    <%= task.priority %> -
+                    <%= task.due_date ? task.due_date.toISOString().split('T')[0] : 'No due date' %>
+
+                    <div class="task-buttons">
+                        <button type="button" class="delete-btn" onclick="updateTask(<%= task.task_id %>)">Update</button>
+
+                        <button type="button" class="edit-btn" onclick="toggleEditForm(<%= task.task_id %>)">Edit</button>
+                    </div>
+
+                    <form action="/task/update" method="POST" 
+                        id="update-form-<%= task.task_id %>" 
+                        class="update-form">
+
+                        <input type="hidden" name="taskId" value="<%= task.task_id %>">
+
+                        <input type="text" name="title" value="<%= task.title %>" required />
+                        <input type="text" name="description" value="<%= task.description %>" />
+                        <input type="date" name="due_date" value="<%= task.due_date ? task.due_date.toISOString().split('T')[0] : '' %>" />
+
+                        <select name="priority">
+                            <option value="Low" <%= task.priority === "Low" ? 'selected' : '' %>>Low</option>
+                            <option value="Medium" <%= task.priority === "Medium" ? 'selected' : '' %>>Medium</option>
+                            <option value="High" <%= task.priority === "High" ? 'selected' : '' %>>High</option>
+                        </select>
+
+                        <select name="status">
+                            <option value="open" <%= task.status === "open" ? 'selected' : '' %>>Open</option>
+                            <option value="completed" <%= task.status === "completed" ? 'selected' : '' %>>Completed</option>
+                        </select>
+
+                        <button type="submit" class="update-btn">Update</button>
+                    </form>
+                </li>
+            <% }) %>
+        </ul>
+
+    </div>
+
+
+    <!-- script to handle toggleing the update entry boxes -->
+    <script>
+        function toggleEditForm(taskId) 
+        {
+            // find the edit button request
+            var form = document.getElementById(`update-form-${taskId}`);
+
+            if (!form)
+            {
+                return;
+            }
+            // handle conditional display for edit boxes
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function updateTask(taskId) {
+        var choice = confirm("Was this task completed? \nClick OK for yes and Cancel to Remove the task");
+
+        //push control to the delete method
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = "/task/delete";
+
+        //collect the task id for the form
+        var task = document.createElement("input");
+        task.type = "hidden";
+        task.name = "taskId";
+        task.value = taskId;
+
+        //collect the user choice
+        var completion = document.createElement("input");
+        completion.type = "hidden";
+        completion.name = "completionChoice";
+        completion.value = choice ? "yes" : "no";
+
+        //pass the task id and the user choice to the delete method
+        form.appendChild(task);
+        form.appendChild(completion);
+
+        //finalize and submit user choices
+        document.body.appendChild(form);
+        form.submit();
+        }
+    </script>
+</body>

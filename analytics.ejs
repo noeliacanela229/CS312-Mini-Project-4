@@ -1,0 +1,64 @@
+<%- include("partials/header.ejs") %>
+
+<body>
+    <div class="topbar">
+        <div class="username"><%= userLoggedIn.fname %></div>
+        <a href="/">My Tasks</a>
+        <a href="/analytics" class="open">User Analytics</a>
+        <a href="/signin">Sign In</a>
+        <a href="/signup">Sign Up</a>
+    </div>
+
+    <div class="task-container">
+        <h2>User Analytics Dashboard</h2>
+
+        <!-- display error if detected -->
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="error">
+                <p><%= error %></p>
+            </div>
+        <!-- otherwise display user stats -->
+        <% } else { %>
+            <div class="card">
+                <h3>Total Tasks Assigned To You</h3>
+                <p><%= assignedToUser.rows[0].count %></p>
+            </div>
+
+            <div class="card">
+                <h3>Tasks You've Completed!</h3>
+                <p><%= tasksCompleted.rows[0].count %></p>
+            </div>
+
+            <div class="card">
+                <h3>Tasks that are Overdue</h3>
+                <% if (overdueTasks.rows.length === 0) { %>
+                    <p>No overdue tasks!</p>
+                <% } else { %>
+                    <ul class="task-list">
+                        <% overdueTasks.rows.forEach(task => { %>
+                            <li>
+                                <strong><%= task.title %></strong> - Due: <%= new Date(task.due_date).toLocaleDateString() %>
+                            </li>
+                        <% }) %>
+                    </ul>
+                <% } %>
+            </div>
+
+            <div class="card">
+                <h3>Tasks that are due soon</h3>
+                <% if (dueSoonTasks.rows.length === 0) { %>
+                    <p>No tasks due soon!</p>
+                <% } else { %>
+                    <ul class="task-list">
+                        <% dueSoonTasks.rows.forEach(task => { %>
+                            <li>
+                                <strong><%= task.title %></strong> - Due: <%= new Date(task.due_date).toLocaleDateString() %>
+                            </li>
+                        <% }) %>
+                    </ul>
+                <% } %>
+            </div>
+
+        <% } %>
+    </div>
+</body>
